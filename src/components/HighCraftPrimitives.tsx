@@ -158,29 +158,21 @@ export function triggerCelebrationConfetti(mode: 'seal' | 'cheer' = 'seal') {
   const colors = ['#1e336b', '#c5a24a', '#d8c06e', '#6f7f9f', '#ffffff'];
   try {
     if (mode === 'seal') {
-      confetti({
-        particleCount: 70,
-        spread: 85,
-        startVelocity: 36,
-        origin: { y: 0.54 },
-        colors,
-      });
-      setTimeout(() => {
+      // Throw paper from the edges, keeping the greeting readable.
+      for (const side of [0.04, 0.96]) {
         confetti({
-          particleCount: 36,
-          angle: 60,
-          spread: 58,
-          origin: { x: 0.14, y: 0.65 },
+          particleCount: 28,
+          angle: side < .5 ? 69 : 111,
+          spread: 52,
+          origin: { x: side, y: .72 },
+          startVelocity: Math.min(39, window.innerHeight * .045),
+          gravity: .8,
+          scalar: .78,
+          ticks: 130,
+          disableForReducedMotion: true,
           colors,
         });
-        confetti({
-          particleCount: 36,
-          angle: 120,
-          spread: 58,
-          origin: { x: 0.86, y: 0.65 },
-          colors,
-        });
-      }, 180);
+      }
       return;
     }
 

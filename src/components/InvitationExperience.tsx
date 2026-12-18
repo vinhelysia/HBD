@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CalendarPlus, Check, MailOpen, MapPin } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, Check, MailOpen, MapPin, VolumeX } from 'lucide-react';
+import cat from '../../public/assets/cheering-cat.webp';
+import restingCat from '../../public/assets/cheering-cat-still.webp';
 import { ASSETS, GENERAL_INVITATION, GUEST_GROUPS, GuestGroupId, PARTY_CONFIG } from '../config/partyConfig';
 import { SilverPalaceCanvas } from './SilverPalaceCanvas';
 
@@ -47,6 +49,17 @@ interface InvitationExperienceProps {
   group: GuestGroupId | null;
   onOpenEnvelope: () => void;
   onRefoldEnvelope: () => void;
+  playing: boolean;
+  onToggleMusic: () => void;
+}
+
+function CheeringCat() {
+  return (
+    <picture className="cheering-cat" aria-hidden="true">
+      <source media="(prefers-reduced-motion: reduce)" srcSet={restingCat} />
+      <img src={cat} width={240} height={240} draggable={false} alt="" />
+    </picture>
+  );
 }
 
 function BirthdayTitle({ hostName }: { hostName: string }) {
@@ -81,6 +94,7 @@ function Cover({ hostName, salutation, stage, onOpenEnvelope }: CoverProps) {
       </div>
 
       <div className="opening-actions">
+        <CheeringCat />
         <button
           className="open-button"
           type="button"
@@ -96,7 +110,7 @@ function Cover({ hostName, salutation, stage, onOpenEnvelope }: CoverProps) {
 }
 
 export function InvitationExperience({
-  stage, guestName, group, onOpenEnvelope, onRefoldEnvelope,
+  stage, guestName, group, onOpenEnvelope, onRefoldEnvelope, playing, onToggleMusic,
 }: InvitationExperienceProps) {
   const invitation = group ? GUEST_GROUPS[group] : GENERAL_INVITATION;
   const { hostName } = invitation;
@@ -144,9 +158,23 @@ export function InvitationExperience({
       <div className="artwork" aria-hidden="true"><SilverPalaceCanvas /></div>
       <article className="paper letter" tabIndex={-1} ref={letter}>
         <div className="letter-tools">
-          <button type="button" className="text-action" onClick={refold}>
-            <ArrowLeft size={16} /> Gấp thư
-          </button>
+          <div className="letter-actions">
+            <button type="button" className="text-action" onClick={refold}>
+              <ArrowLeft size={16} /> Gấp thư
+            </button>
+            <button
+              type="button"
+              className="text-action music-toggle"
+              onClick={onToggleMusic}
+              aria-label={playing ? 'Tắt nhạc' : 'Bật nhạc'}
+              title={playing ? 'Tắt nhạc' : 'Bật nhạc'}
+            >
+              {playing ? (
+                <span className="music-bars" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+              ) : <VolumeX size={18} aria-hidden="true" />}
+              <span className="music-label">{playing ? 'Tắt nhạc' : 'Bật nhạc'}</span>
+            </button>
+          </div>
           <div className="postage">
             {DECOR_STAMPS.map(({ title, img }) => (
               <img key={title} className="stamp" src={img} alt={title} title={title} />
@@ -174,6 +202,7 @@ export function InvitationExperience({
             {savedIcs ? <Check size={16} /> : <CalendarPlus size={16} />}
             {savedIcs ? 'Đã tải lịch' : 'Lưu lịch'}
           </button>
+          <CheeringCat />
           <span className="signature">{hostName}</span>
         </footer>
       </article>

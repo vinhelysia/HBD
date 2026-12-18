@@ -104,15 +104,16 @@ body:has(dialog[open]) { overflow: hidden; }
 .cover {
   container-type: inline-size;
   text-align: center;
-  transition: opacity .25s ease;
+  transition: opacity .3s ease;
 }
 
 .cover-heading, .when, .opening-actions {
   grid-column: 1;
-  z-index: 1;
   max-width: 95%;
   margin-left: 9%;
 }
+
+.cover-heading, .when { z-index: 1; }
 
 .eyebrow {
   display: flex;
@@ -169,7 +170,31 @@ body:has(dialog[open]) { overflow: hidden; }
   margin-bottom: 6px;
 }
 
-.opening-actions { margin-top: clamp(26px, 4svh, 48px); }
+.opening-actions {
+  --cat-size: clamp(52px, 8.8svh, 90px);
+  position: relative;
+  margin-top: calc(var(--cat-size) * .86);
+}
+
+.cheering-cat {
+  display: block;
+  flex: none;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: multiply;
+}
+
+/* The white backing blends into the paper beneath the button. */
+.cheering-cat img { filter: brightness(1.025); }
+
+.opening-actions .cheering-cat {
+  position: absolute;
+  width: var(--cat-size);
+  bottom: calc(100% - var(--cat-size) * .135);
+  right: 3px;
+  transform: rotate(3deg);
+  transform-origin: bottom center;
+}
 
 .open-button, .text-action {
   display: inline-flex;
@@ -180,9 +205,11 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 .open-button {
+  position: relative;
   background: url('../public/assets/silver-palace/btn_blue.png') center / 100% 100% no-repeat;
   color: #fff9e9;
   min-height: 56px;
+  min-width: 248px;
   padding: 12px 50px;
   font-size: 16px;
   font-weight: 500;
@@ -191,7 +218,7 @@ body:has(dialog[open]) { overflow: hidden; }
 
 .open-button svg { color: #f3d79f; }
 .open-button:focus-visible { outline-color: var(--ink); }
-.open-button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.open-button:hover { transform: translateY(-2px); }
 .open-button:active { transform: translateY(1px); }
 .text-action:hover { color: var(--ochre); text-decoration: underline; text-underline-offset: 4px; }
 
@@ -206,14 +233,18 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 /* The 704 × 616 source crop keeps the original framing around the arches. */
-.damask {
+.night-window {
   position: absolute;
   left: 50%;
   top: 50%;
-  max-width: none;
   width: 126.76%;
-  height: auto;
   transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.damask {
+  width: 100%;
+  height: auto;
   filter: sepia(.08) contrast(1.13) brightness(.96);
   mask-image:
     radial-gradient(ellipse 50% 49% at center, #000 84%, transparent 100%),
@@ -221,7 +252,66 @@ body:has(dialog[open]) { overflow: hidden; }
   mask-composite: intersect;
 }
 
+.night-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.starlit {
+  opacity: .65;
+  animation: twinkle 4.8s ease-in-out infinite;
+}
+.starlit:nth-child(2) { animation-delay: -1.6s; }
+.starlit:nth-child(3) { animation-delay: -3.2s; }
+.shooting-star {
+  opacity: 0;
+  animation: shoot 8.5s 1.2s ease-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: .08; }
+  25% { opacity: 1; }
+  54% { opacity: .38; }
+  69% { opacity: .65; }
+}
+
+@keyframes shoot {
+  0% { transform: translate(384px, 187px); opacity: 0; }
+  3% { opacity: .95; }
+  10% { transform: translate(161px, 295px); opacity: .85; }
+  15%, 100% { transform: translate(58px, 345px); opacity: 0; }
+}
+
+.cover .artwork { animation: daybreak .85s ease-out backwards; }
+.eyebrow { animation: unseal .55s ease-out backwards; }
+.cover h1 { animation: unseal .62s .09s ease-out backwards; }
+.cover .when { animation: unseal .54s .19s ease-out backwards; }
+.open-button { animation: unseal .45s .28s ease-out backwards; }
+.opening-actions .cheering-cat { animation: peek .57s .55s cubic-bezier(.22, 1, .35, 1.35) backwards; }
+.open-button:hover svg { animation: tip .45s ease-out; }
 [data-stage="opening"] .cover { opacity: 0; }
+[data-stage="opening"] .open-button svg { animation: send .3s ease-in forwards; }
+
+@keyframes daybreak {
+  from { opacity: .18; }
+  to { opacity: 1; }
+}
+
+@keyframes peek {
+  from { opacity: 0; transform: translate(-16%, 65%) scale(.5) rotate(-14deg); }
+  to { opacity: 1; transform: rotate(3deg); }
+}
+
+@keyframes tip {
+  35% { transform: rotate(-14deg); }
+  65% { transform: rotate(9deg); }
+}
+
+@keyframes send {
+  to { transform: translate(12px, -35px) rotate(12deg); opacity: 0; }
+}
 
 @keyframes unseal {
   from { opacity: 0; transform: translateY(10px); }
@@ -252,7 +342,57 @@ body:has(dialog[open]) { overflow: hidden; }
   animation: unseal .32s ease-out;
 }
 
-.letter { padding: 22px clamp(32px, 3.45vw, 64px) 30px; }
+.letter {
+  padding: 22px clamp(32px, 3.45vw, 64px) 30px;
+  transform-origin: 50% 85%;
+  animation: unfold .66s cubic-bezier(.19,.89,.26,1) backwards;
+}
+
+@keyframes unfold {
+  from { opacity: 0; transform: perspective(1150px) translateY(55px) rotateX(20deg) rotateZ(-3deg) scale(.94); }
+  45% { opacity: 1; }
+  to { transform: perspective(1150px) translateY(0) rotateX(0) rotateZ(0) scale(1); }
+}
+
+.letter-heading { animation: unseal .45s .12s ease-out backwards; }
+.letter-body { animation: unseal .5s .24s ease-out backwards; }
+.letter-footer .cheering-cat {
+  margin-left: auto;
+  width: clamp(48px, 14vw, 84px);
+  animation: unseal .38s .68s ease-out backwards;
+}
+
+.letter-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.music-toggle { min-width: 44px; }
+.music-bars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 18px;
+  height: 16px;
+  color: var(--ochre);
+}
+.music-bars i {
+  width: 2px;
+  height: 60%;
+  border-radius: 1px;
+  background: currentColor;
+  animation: sound .74s ease-in-out infinite alternate;
+}
+.music-bars i:nth-child(2) { height: 95%; animation-delay: -.38s; }
+.music-bars i:nth-child(3) { height: 75%; animation-delay: -.6s; }
+.music-bars i:nth-child(4) { height: 100%; animation-delay: -.15s; }
+.music-bars i:nth-child(5) { height: 45%; animation-delay: -.47s; }
+@keyframes sound {
+  from { transform: scaleY(.3); }
+  to { transform: scaleY(1); }
+}
+
 .letter-tools, .letter-footer {
   display: flex;
   align-items: center;
@@ -336,6 +476,12 @@ body:has(dialog[open]) { overflow: hidden; }
   transform: rotate(-5deg);
   color: #142e62;
   margin-right: 5%;
+  animation: sign .86s .5s cubic-bezier(.45,.03,.3,1) backwards;
+}
+
+@keyframes sign {
+  from { clip-path: inset(-30% 115% -30% -15%); }
+  to { clip-path: inset(-30% -20% -30% -15%); }
 }
 
 .field {
@@ -518,10 +664,9 @@ input:focus-visible, select:focus-visible { outline: 2px solid #1e477b; outline-
   }
   .when { margin-top: 0; font-size: clamp(15px, 4vw, 18px); }
   .cover-date { font-size: clamp(26px, 7vw, 36px); }
-  .opening-actions { margin-top: 3svh; }
   .open-button {
     min-height: clamp(52px, 15vw, 64px);
-    min-width: clamp(214px, 58vw, 256px);
+    min-width: clamp(214px, 62vw, 256px);
     font-size: clamp(16px, 4.2vw, 18px);
     padding: 12px 28px;
     gap: 15px;
@@ -538,24 +683,46 @@ input:focus-visible, select:focus-visible { outline: 2px solid #1e477b; outline-
   .letter-body h2 { font-size: clamp(1.25rem, 6.5vw, 1.55rem); }
   .party-details { font-size: 13px; flex-direction: column; gap: 6px; }
   .stamp { width: 34px; height: 30px; }
-  .letter-footer { margin: 24px 0 7px; }
+  .letter-footer { margin: 24px 0 7px; gap: 6px; }
+  .letter-footer .cheering-cat { width: min(15vw, 64px); }
+  .letter-tools { gap: 5px; }
+  .signature { margin-right: 1%; }
   .share-content { padding: 20px 24px 14px; }
   .share-content h2 { font-size: clamp(30px, 8.6vw, 38px); }
   .link-row { font-size: .875rem; }
   .link-row a { gap: 4px; }
 }
 
+@media (max-width: 365px) {
+  .stamp { width: 7vw; height: 24px; }
+  .letter-actions { gap: 11px; }
+  .music-toggle { font-size: .75rem; gap: 4px; }
+}
+
+@media (max-width: 740px) and (max-height: 760px) and (min-height: 501px) {
+  .cover .artwork { width: min(94vw, 48svh); margin-block: 1svh; }
+}
+
 @media (max-width: 740px) and (max-height: 670px) and (min-height: 501px) {
   .cover { padding-block: 65px 8px; }
-  .cover .artwork { width: min(94vw, 49svh); margin-block: 1.25svh; }
-  .opening-actions { margin-top: 2svh; }
+  .cover .artwork { width: min(94vw, 44svh); }
+  .eyebrow { font-size: 23px; }
+  .cover-date { font-size: 26px; }
+  .when { font-size: 15px; }
+  .open-button { min-height: 52px; }
+}
+
+@media (min-width: 480px) and (min-height: 501px) and (max-height: 580px) {
+  .opened-layout { padding-block: 62px 10px; }
+  .letter { padding-block: 12px 18px; }
+  .letter-footer .cheering-cat { width: 56px; }
 }
 
 @media (min-width: 741px) and (max-height: 650px) {
   .masthead { inset-block-start: 6px; }
   .monogram { width: 44px; }
   .cover, .opened-layout { padding-block: 60px 20px; }
-  .cover .when, .opening-actions { margin-top: 20px; }
+  .cover .when { margin-top: 20px; }
 }
 
 /* Personal links have no sender toolbar above the invitation. */
@@ -569,11 +736,13 @@ input:focus-visible, select:focus-visible { outline: 2px solid #1e477b; outline-
   .cover { padding: 54px 0 8px; }
   .cover h1 { font-size: min(7cqw, 10svh); }
   .eyebrow { font-size: 19px; gap: 8px; }
-  .cover .when, .opening-actions { margin-top: 12px; }
+  .cover .when { margin-top: 12px; }
   .cover-date { font-size: 21px; }
   .when { font-size: 13px; }
-  .open-button { padding: 9px 30px; min-height: 44px; font-size: 14px; }
+  .open-button { padding: 9px 30px; min-height: 44px; min-width: 0; font-size: 14px; }
+  .opening-actions { --cat-size: 40px; }
   .cover .artwork { top: 56%; width: min(50%, 86svh); }
+  .opened-layout { padding-block: 52px 6px; }
   .recipient .opened-layout { padding-block: 12px; }
   .letter { padding: 10px 28px 14px; }
   .letter-heading { margin: 0 auto 10px; }
@@ -582,11 +751,19 @@ input:focus-visible, select:focus-visible { outline: 2px solid #1e477b; outline-
   .letter-body h2 { margin: 10px 0 6px; font-size: 1.4rem; }
   .letter-body p { font-size: .9rem; line-height: 1.5; }
   .letter-footer { margin: 8px 0 0; }
+  .letter-footer .cheering-cat { width: 48px; }
   .signature { font-size: 3.25rem; }
   .share-content { padding-block: 12px; }
   .share-content h2 { font-size: 1.9rem; margin-bottom: 2px; }
   .share-content header { padding-bottom: 6px; }
   .share-content .helper { font-size: .75rem; }
+}
+
+@media (min-width: 480px) and (max-height: 349px) {
+  .letter { padding: 6px 24px 9px; }
+  .letter-heading { margin-bottom: 6px; }
+  .letter-body h2 { margin-top: 6px; }
+  .letter-footer { margin-top: 4px; }
 }
 
 @media (min-width: 480px) and (max-width: 710px) and (max-height: 500px) {

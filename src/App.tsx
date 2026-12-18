@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { MotionConfig, useReducedMotion } from 'framer-motion';
 import { Link2 } from 'lucide-react';
 import { GUEST_GROUPS, GuestGroupId, PARTY_CONFIG } from './config/partyConfig';
 import { InvitationExperience } from './components/InvitationExperience';
 import { ToastProvider, triggerCelebrationConfetti, useToast } from './components/HighCraftPrimitives';
+import soundtrack from '../public/assets/i-lied-i-love-you.mp3';
 
 const InviteLinkModal = lazy(() => import('./components/InviteLinkModal'));
 
@@ -44,17 +45,47 @@ function SilverPalaceInvitationApp() {
   const canCreateInvites = !isInvite && Object.values(GUEST_GROUPS).some(({ guests }) => guests.length > 0);
   const [stage, setStage] = useState<'sealed' | 'opening' | 'opened'>('sealed');
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const music = useRef<HTMLAudioElement>(null);
+  const musicEnabled = useRef(true);
+  const [playing, setPlaying] = useState(false);
   const reducedMotion = useReducedMotion();
   const { pushToast } = useToast();
 
   useEffect(() => {
     if (stage !== 'opening') return;
-    const timer = window.setTimeout(() => setStage('opened'), reducedMotion ? 0 : 260);
+    const timer = window.setTimeout(() => {
+      setStage('opened');
+      if (!reducedMotion) triggerCelebrationConfetti('seal');
+    }, reducedMotion ? 0 : 300);
     return () => window.clearTimeout(timer);
   }, [stage, reducedMotion]);
 
+  const playMusic = () => {
+    // The MP3 is already attenuated by 13 dB, including on phones with fixed media volume.
+    music.current?.play().catch((error) => {
+      if (error.name === 'AbortError') return;
+      setPlaying(false);
+      if (error.name !== 'NotAllowedError') pushToast('Chưa phát được nhạc. Bạn thử lại nhé!');
+    });
+  };
+
   const openEnvelope = () => {
-    if (stage === 'sealed') setStage('opening');
+    if (stage !== 'sealed') return;
+    // Request playback in the opening tap, before the paper animation runs.
+    if (musicEnabled.current) playMusic();
+    setStage('opening');
+  };
+
+  const toggleMusic = () => {
+    if (!music.current) return;
+    musicEnabled.current = music.current.paused;
+    if (musicEnabled.current) playMusic();
+    else music.current.pause();
+  };
+
+  const refoldEnvelope = () => {
+    music.current?.pause();
+    setStage('sealed');
   };
 
   const celebrate = () => {
@@ -64,6 +95,14 @@ function SilverPalaceInvitationApp() {
 
   return (
     <div className={isInvite ? 'invitation-site recipient' : 'invitation-site'} data-stage={stage}>
+      <audio
+        ref={music}
+        preload="none"
+        loop
+        src={soundtrack}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
       {!isInvite && (
         <header className="masthead">
           <Monogram onClick={celebrate} />
@@ -81,7 +120,9 @@ function SilverPalaceInvitationApp() {
           guestName={guestName}
           group={group}
           onOpenEnvelope={openEnvelope}
-          onRefoldEnvelope={() => setStage('sealed')}
+          onRefoldEnvelope={refoldEnvelope}
+          playing={playing}
+          onToggleMusic={toggleMusic}
         />
       </main>
       {canCreateInvites && inviteModalOpen && (
