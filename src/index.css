@@ -1,0 +1,442 @@
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/500-italic.css';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --night: #091d40;
+  --ink: #142749;
+  --ochre: #886024;
+  --rule: #b58c4d80;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  background: var(--night);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  touch-action: manipulation;
+  transition: color .2s, background-color .2s, transform .2s;
+}
+
+button:disabled { cursor: default; }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+::selection { background: #d6b371; color: var(--night); }
+body:has(dialog[open]) { overflow: hidden; }
+
+.invitation-site {
+  --type: #fff6e6;
+  --gold: #f3d295;
+  --small-type: #f0efe9;
+  --text-shadow: 0 2px 12px #06193699;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--type);
+}
+
+.backdrop,
+.backdrop picture,
+.backdrop img,
+.backdrop::after,
+.starlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.backdrop {
+  position: fixed;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.backdrop img {
+  object-fit: cover;
+  object-position: center 60%;
+}
+
+.backdrop::after {
+  content: '';
+  background: linear-gradient(transparent 61%, rgba(1, 15, 43, .1) 75%, rgba(0, 13, 36, .36));
+}
+
+.starlight i {
+  position: absolute;
+  aspect-ratio: 1;
+  background: #fff0c4;
+  clip-path: polygon(50% 0, 58% 41%, 100% 50%, 58% 59%, 50% 100%, 42% 59%, 0 50%, 42% 41%);
+  animation: glint 5s ease-in-out infinite alternate;
+}
+
+@keyframes glint {
+  from { opacity: .3; }
+  to { opacity: .95; }
+}
+
+/* Retain both Silver Palace prints as selectable daytime stationery. */
+.invitation-site:not([data-scene="night"]) {
+  --type: #112951;
+  --gold: #805922;
+  --small-type: #1a304e;
+  --text-shadow: 0 1px 8px #fffcf1;
+}
+
+[data-scene="damask"] .backdrop::after,
+[data-scene="collage"] .backdrop::after {
+  background:
+    linear-gradient(#fcf9f0d9, transparent 22%),
+    radial-gradient(ellipse 44% 70% at center, #fffaf1 25%, #fffaf1db 63%, #faf7f130 100%);
+}
+
+/* Keep the tower and moon near the margins on tablet and landscape screens. */
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) {
+  [data-scene="night"] .backdrop img {
+    height: auto;
+    min-height: 76%;
+    top: auto;
+    mask-image: linear-gradient(transparent, #000 11%);
+  }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  [data-scene="night"] .backdrop img {
+    height: max(100%, 162vw);
+    top: auto;
+    object-fit: fill;
+  }
+}
+
+.masthead {
+  position: absolute;
+  z-index: 2;
+  inset: clamp(14px, 2.6vh, 32px) clamp(18px, 4vw, 80px) auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.monogram {
+  width: 61px;
+  font: 500 1rem var(--serif);
+  color: var(--gold);
+}
+
+.monogram:hover { transform: translateY(-2px); }
+.controls, .controls button {
+  display: flex;
+  align-items: center;
+}
+
+.controls button {
+  position: relative;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding-inline: clamp(14px, 1.65vw, 30px);
+  color: var(--small-type);
+  font-size: 13px;
+  text-shadow: var(--text-shadow);
+}
+
+.controls button:last-child { padding-right: 0; }
+.controls button + button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 15px;
+  width: 1px;
+  background: currentColor;
+  opacity: .32;
+}
+
+.controls svg { width: 17px; height: 17px; stroke-width: 1.6; color: var(--gold); }
+.controls button:hover, .controls button[aria-pressed="true"] { color: var(--gold); }
+
+.invitation-site main {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 88px 20px max(88px, 13svh);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cover {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-shadow: var(--text-shadow);
+}
+
+.cover-heading {
+  width: 100%;
+  animation: arrive .6s ease-out;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: var(--gold);
+  font-size: clamp(11px, 1.45svh, 15px);
+  line-height: 1.6;
+  letter-spacing: .39em;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.eyebrow span {
+  max-width: min(36em, 68%);
+  padding-left: .39em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.eyebrow::before, .eyebrow::after {
+  content: '';
+  width: min(7vw, 86px);
+  height: 14px;
+  background: linear-gradient(to right, transparent, currentColor 70%);
+  clip-path: polygon(0 47%, 81% 47%, 87% 36%, 92% 0, 95% 36%, 100% 50%, 95% 64%, 92% 100%, 87% 64%, 81% 53%, 0 53%);
+}
+
+.eyebrow::after { transform: rotate(180deg); }
+
+.cover h1, .letter h1 {
+  font: 500 min(12.25svh, 12.5vw, 122px)/1.12 var(--serif);
+  letter-spacing: -.042em;
+  margin: .05em 0 .16em;
+}
+
+.cover h1 em, .letter h1 em {
+  letter-spacing: -.045em;
+  margin-left: .035em;
+  color: var(--gold);
+}
+
+.cover-date {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(13px, 1.5vw, 24px);
+  font-size: clamp(13px, 1.7svh, 18px);
+  color: var(--small-type);
+  letter-spacing: .13em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cover-date i {
+  height: 5px;
+  width: 5px;
+  transform: rotate(45deg);
+  background: var(--gold);
+}
+
+/* The flap, liner and front pocket separate only as the letter opens. */
+.envelope {
+  position: relative;
+  width: min(60svh, 560px, 91vw);
+  aspect-ratio: 1685 / 934;
+  margin-block: clamp(19px, 3.8svh, 44px) clamp(22px, 4.1svh, 46px);
+  perspective: 1000px;
+  filter: drop-shadow(0 18px 24px #000f2c63) drop-shadow(0 4px 6px #000d2344);
+  animation: arrive .65s ease-out;
+}
+
+.envelope-body,
+.pocket,
+.flap {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/vinh-envelope.webp') center / 100% 100% no-repeat;
+}
+
+.envelope-body {
+  transition: transform .5s cubic-bezier(.18,.75,.24,1);
+  clip-path: inset(2.25% 1% 2.2% 1.05% round 3px);
+}
+
+.enclosure, .pocket, .flap { display: none; }
+
+@media (hover: hover) {
+  .envelope:not(:disabled):hover .envelope-body { transform: translateY(-7px) rotate(-1.2deg); }
+  .open-button:not(:disabled):hover { transform: translateY(-2px); background-color: #fff1d6; }
+  .open-button:hover svg:last-child { transform: translateX(3px); }
+}
+
+.envelope:not(:disabled):active .envelope-body { transform: scale(.985); }
+
+[data-stage="opening"] .envelope {
+  animation: open-letter .76s ease-in forwards;
+}
+
+[data-stage="opening"] .envelope-body {
+  background: none;
+  clip-path: none;
+}
+
+[data-stage="opening"] .envelope-body::before {
+  content: '';
+  position: absolute;
+  inset: 2.6% 1.2%;
+  background: #b38c57;
+}
+
+[data-stage="opening"] :is(.flap, .pocket, .enclosure) { display: block; }
+.flap {
+  clip-path: polygon(1% 2.3%, 99% 2.3%, 99% 8%, 59% 64%, 59% 84%, 39% 84%, 39% 64%, 1% 8%);
+  transform-origin: center 2.5%;
+  animation: unfold .49s cubic-bezier(.4, 0, .25, 1) forwards;
+}
+
+.pocket {
+  clip-path: polygon(1.1% 6%, 50% 74%, 98.9% 6%, 98.9% 97.6%, 1.1% 97.6%);
+}
+
+.pocket::before {
+  content: '';
+  position: absolute;
+  inset: 53% 10% 5%;
+  background: #f1dfca;
+  clip-path: polygon(0 0,100% 0,75% 80%,25% 80%);
+  filter: blur(2px);
+}
+
+.enclosure {
+  position: absolute;
+  inset: 4% 4% 8%;
+  background: #fff6e5;
+  outline: 1px solid #c99e58;
+  outline-offset: -7px;
+  animation: lift .45s .29s ease-in-out forwards;
+}
+
+@keyframes unfold {
+  0% { transform: rotateX(0); }
+  55% { opacity: 1; }
+  100% { transform: rotateX(170deg); opacity: 0; }
+}
+
+@keyframes lift { to { transform: translateY(-45%); } }
+
+@keyframes open-letter {
+  0% { transform: translateY(0); }
+  58% { opacity: 1; }
+  100% { transform: translateY(15%); opacity: 0; }
+}
+
+[data-stage="opening"] :is(.cover-heading, .opening-actions) {
+  opacity: 0;
+  transition: opacity .28s;
+}
+
+.opening-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.open-button, .ink-button, .quiet-button, .text-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.open-button {
+  position: relative;
+  min-height: 55px;
+  padding: 13px 33px;
+  color: var(--night);
+  background-color: #f6deb2;
+  border: 1px solid #f9e8c5;
+  box-shadow: 0 6px 18px #000e2840;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 500;
+  gap: 14px;
+}
+
+.open-button::after, .ink-button::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 2px;
+  border: 1px solid #96662282;
+  pointer-events: none;
+}
+
+.open-button svg { transition: transform .25s; }
+.open-button svg:last-child { margin-left: 4px; }
+.open-button:focus-visible { outline-color: var(--type); }
+.quiet-button {
+  color: var(--small-type);
+  font-size: 13px;
+  text-shadow: 0 1px 4px #041733, var(--text-shadow);
+  gap: 8px;
+}
+
+[data-scene="damask"] .quiet-button,
+[data-scene="collage"] .quiet-button { text-shadow: var(--text-shadow); }
+.quiet-button:hover { color: var(--gold); }
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .masthead { inset: 12px 19px auto 14px; }
+  .monogram { width: 48px; }
+  .controls button { padding-inline: 14px; }
+  .controls button:not(:last-child) span { display: none; }
+  .controls button + button::before { height: 13px; opacity: .24; }
+  .controls svg { height: 18px; width: 18px; }
+  .invitation-site main { padding: 76px 12px max(70px, 13svh); }
+  .cover h1 { font-size: min(13.4vw, 78px); margin: .15em 0 .28em; }
+  .eyebrow { font-size: 10px; gap: 13px; letter-spacing: .32em; }
+  .eyebrow::after, .eyebrow::before { width: 12vw; }
+  .cover-date { font-size: 12px; letter-spacing: .09em; }
+  .cover-date i { height: 4px; width: 4px; }
+  .envelope { width: min(90vw, 49svh); margin-block: 4.5svh; }
+  .open-button { min-height: 51px; font-size: 15px; padding: 12px 27px; }
+  .quiet-button { font-size: 12px; }
+  .starlight { opacity: .65; }
+}
+
+@media (max-height: 620px) and (orientation: landscape) {
+  .masthead { inset-block-start: 6px; }
+  .monogram { width: 44px; }
+  .invitation-site main { padding-block: 58px 18px; }
+  .cover h1 { font-size: clamp(34px, 9svh, 58px); }
+  .cover-date { font-size: 12px; }
+  .envelope { width: min(63svh, 320px); margin-block: 12px; }
+  .opening-actions { gap: 1px; }
+  .open-button { min-height: 44px; padding-block: 8px; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
