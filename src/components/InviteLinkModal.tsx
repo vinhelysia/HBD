@@ -1,42 +1,68 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, X } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, Copy, X } from 'lucide-react';
 import { GUEST_GROUPS, GuestGroupId } from '../config/partyConfig';
 
-interface InviteLinkModalProps {
-  open: boolean;
-  onClose: () => void;
+function inviteLink(group: GuestGroupId, guest: string, custom: boolean) {
+  const url = new URL(window.location.pathname, window.location.origin);
+  url.searchParams.set('group', group);
+  if (guest.trim()) {
+    url.searchParams.set('guest', guest.trim());
+    if (custom) url.searchParams.set('custom', '1');
+  }
+  return url.href;
 }
 
-export function InviteLinkModal({ open, onClose }: InviteLinkModalProps) {
+export default function InviteLinkModal({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const urlField = useRef<HTMLInputElement>(null);
   const [guest, setGuest] = useState('');
   const [group, setGroup] = useState<GuestGroupId>('family');
-  const [copyState, setCopyState] = useState<'idle' | 'done' | 'manual'>('idle');
-
-  const url = new URL(window.location.href);
-  url.search = '';
-  url.hash = '';
-  if (guest.trim()) url.searchParams.set('guest', guest.trim());
-  url.searchParams.set('group', group);
-  const inviteUrl = url.toString();
+  const [copied, setCopied] = useState<{ url: string; label: string } | null>(null);
+  const [manual, setManual] = useState('');
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 
   useEffect(() => {
     const el = dialog.current;
-    if (open) el?.showModal();
-    else el?.close();
-  }, [open]);
+    el?.showModal();
+    return () => el?.close();
+  }, []);
 
-  useEffect(() => setCopyState('idle'), [inviteUrl, open]);
+  useEffect(() => {
+    if (manual) urlField.current?.select();
+  }, [manual]);
 
-  const copyLink = async () => {
+  const copyLink = async (url: string, label: string) => {
     try {
-      await navigator.clipboard.writeText(inviteUrl);
-      setCopyState('done');
+      await navigator.clipboard.writeText(url);
+      setCopied({ url, label });
+      setManual('');
     } catch {
-      setCopyState('manual');
-      urlField.current?.select();
+      setCopied(null);
+      setManual(url);
+      if (manual === url) urlField.current?.select();
     }
+  };
+
+  const linkRow = (groupId: GuestGroupId, name: string, custom = false) => {
+    const url = inviteLink(groupId, name, custom);
+    const label = name.trim() || GUEST_GROUPS[groupId].label;
+    const done = copied?.url === url;
+    return (
+      <div className="link-row">
+        <a href={url} target="_blank" rel="noreferrer" aria-label={`Xem thiệp của ${label}`}>
+          {custom ? 'Xem thiệp' : label} <ArrowUpRight size={15} />
+        </a>
+        <button
+          type="button"
+          className="text-action"
+          aria-label={`Sao chép link cho ${label}`}
+          onClick={() => copyLink(url, label)}
+        >
+          {done ? <Check size={16} /> : <Copy size={16} />}
+          {done ? 'Đã chép' : 'Sao chép'}
+        </button>
+      </div>
+    );
   };
 
   return (
@@ -48,45 +74,56 @@ export function InviteLinkModal({ open, onClose }: InviteLinkModalProps) {
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="paper share-content">
-        <button type="button" className="close-dialog" onClick={onClose} aria-label="Đóng hộp thoại">
-          <X size={20} />
-        </button>
-        <h2 id="share-heading">Tạo link mời</h2>
-        <p className="helper">Tên người nhận sẽ hiện trên thiệp. Chọn nhóm để đổi lời mời bên trong.</p>
-        <label className="field">
-          Tên khách mời
-          <input
-            autoFocus
-            placeholder="Cô Út, Hội bạn cấp 3…"
-            value={guest}
-            onChange={(e) => setGuest(e.target.value)}
-            maxLength={50}
-          />
-        </label>
-        <label className="field">
-          Nhóm khách mời
-          <select value={group} onChange={(e) => setGroup(e.target.value as GuestGroupId)}>
-            {Object.values(GUEST_GROUPS).map(({ id, label }) => (
-              <option key={id} value={id}>{label}</option>
-            ))}
-          </select>
-        </label>
-        <div className="link-row">
-          <input
-            ref={urlField}
-            readOnly
-            value={inviteUrl}
-            onFocus={(e) => e.target.select()}
-            aria-label="Link mời cá nhân hóa"
-          />
-          <button type="button" className="ink-button" onClick={copyLink} aria-live="polite">
-            {copyState === 'done' ? <Check size={16} /> : <Copy size={16} />}
-            {copyState === 'done' ? 'Đã sao chép' : 'Sao chép link'}
+        <header>
+          <h2 id="share-heading">Tạo link mời</h2>
+          <button type="button" className="close-dialog" onClick={onClose} aria-label="Đóng hộp thoại">
+            <X size={20} />
           </button>
+          <p className="helper">Bấm vào tên để xem thiệp.{local && ' Link chỉ mở được trên máy này.'}</p>
+        </header>
+        <div className="invite-list">
+          {Object.values(GUEST_GROUPS).map(({ id, label, guests }) => (
+            <section key={id}>
+              <h3>{label}</h3>
+              <ul>
+                {guests.map((name) => <li key={name}>{linkRow(id, name)}</li>)}
+              </ul>
+            </section>
+          ))}
+          <details>
+            <summary>Thiệp cho khách khác <ChevronDown size={16} /></summary>
+            <label className="field">
+              Tên khách mời
+              <input
+                value={guest}
+                placeholder="Để trống nếu mời cả nhóm"
+                maxLength={50}
+                onChange={(e) => { setGuest(e.target.value); setManual(''); }}
+              />
+            </label>
+            <label className="field">
+              Nhóm khách mời
+              <select
+                value={group}
+                onChange={(e) => { setGroup(e.target.value as GuestGroupId); setManual(''); }}
+              >
+                {Object.values(GUEST_GROUPS).map(({ id, label }) => (
+                  <option key={id} value={id}>{label}</option>
+                ))}
+              </select>
+            </label>
+            {linkRow(group, guest, true)}
+          </details>
         </div>
-        {copyState === 'manual' && (
-          <p role="status" className="helper">Sao chép đường dẫn đã chọn để gửi thiệp nhé.</p>
-        )}
+        <div role="status">
+          {copied && <span className="sr-only">Đã sao chép link cho {copied.label}</span>}
+          {manual && (
+            <label className="field">
+              Sao chép đường dẫn này để gửi thiệp
+              <input ref={urlField} value={manual} readOnly onFocus={(e) => e.target.select()} />
+            </label>
+          )}
+        </div>
       </div>
     </dialog>
   );

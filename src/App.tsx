@@ -1,27 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { MotionConfig, useReducedMotion } from 'framer-motion';
-import { AudioLines, Image, Link2, Music2 } from 'lucide-react';
-import { ASSETS, GuestGroupId } from './config/partyConfig';
-import { SilverPalaceCanvas, SCENES } from './components/SilverPalaceCanvas';
+import { Link2 } from 'lucide-react';
+import { GUEST_GROUPS, GuestGroupId, PARTY_CONFIG } from './config/partyConfig';
 import { InvitationExperience } from './components/InvitationExperience';
-import { InviteLinkModal } from './components/InviteLinkModal';
 import { ToastProvider, triggerCelebrationConfetti, useToast } from './components/HighCraftPrimitives';
 
-function parseUrlParams(): { guestName: string | null; group: GuestGroupId } {
-  if (typeof window === 'undefined') {
-    return { guestName: null, group: 'family' };
-  }
-  const params = new URLSearchParams(window.location.search);
-  const rawGuest = params.get('guest')?.trim() ?? '';
+const InviteLinkModal = lazy(() => import('./components/InviteLinkModal'));
+
+function parseUrlParams(): { guestName: string | null; group: GuestGroupId | null } {
+  const params = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
+  const guestName = params.get('guest')?.trim() || null;
   const rawGroup = params.get('group');
-  const group: GuestGroupId =
-    rawGroup === 'family' || rawGroup === 'friends' || rawGroup === 'squad'
-      ? rawGroup
-      : 'family';
-  return {
-    guestName: rawGuest.length > 0 ? rawGuest : null,
-    group,
-  };
+  if (!guestName && rawGroup === null) return { guestName: null, group: null };
+
+  // Previously shared links had the friends and cousins groups reversed.
+  const groups = Object.values(GUEST_GROUPS);
+  const preset = guestName && !params.has('custom')
+    ? groups.find(({ guests }) => guests.includes(guestName))
+    : undefined;
+  const selected = groups.find(({ id }) => id === rawGroup);
+  return { guestName, group: preset?.id ?? selected?.id ?? 'family' };
 }
 
 function Monogram({ onClick }: { onClick: () => void }) {
@@ -41,100 +39,56 @@ function Monogram({ onClick }: { onClick: () => void }) {
 }
 
 function SilverPalaceInvitationApp() {
-  const [{ guestName, group: initialGroup }] = useState(parseUrlParams);
+  const [{ guestName, group }] = useState(parseUrlParams);
+  const isInvite = group !== null;
+  const canCreateInvites = !isInvite && Object.values(GUEST_GROUPS).some(({ guests }) => guests.length > 0);
   const [stage, setStage] = useState<'sealed' | 'opening' | 'opened'>('sealed');
-  const [sceneIndex, setSceneIndex] = useState(0);
-  const [activeGroup, setActiveGroup] = useState<GuestGroupId>(initialGroup);
-  const [bgmPlaying, setBgmPlaying] = useState(false);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
-  const audioRef = useRef<HTMLAudioElement>(null);
   const reducedMotion = useReducedMotion();
   const { pushToast } = useToast();
-  const scene = SCENES[sceneIndex];
 
   useEffect(() => {
     if (stage !== 'opening') return;
-    const timer = window.setTimeout(() => setStage('opened'), reducedMotion ? 0 : 760);
+    const timer = window.setTimeout(() => setStage('opened'), reducedMotion ? 0 : 260);
     return () => window.clearTimeout(timer);
   }, [stage, reducedMotion]);
 
-  const setMusic = async (play: boolean) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (!play) {
-      audio.pause();
-      return;
-    }
-    audio.volume = 0.32;
-    try {
-      await audio.play();
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-      pushToast('Chưa phát được nhạc', 'Bạn có thể bật lại nhạc ở đầu trang.');
-    }
-  };
-
-  const openEnvelope = (withMusic: boolean) => {
-    if (stage !== 'sealed') return;
-    setStage('opening');
-    void setMusic(withMusic);
+  const openEnvelope = () => {
+    if (stage === 'sealed') setStage('opening');
   };
 
   const celebrate = () => {
     if (!reducedMotion) triggerCelebrationConfetti('cheer');
-    pushToast('Chúc mừng sinh nhật Vinh!', 'Hẹn gặp mọi người ở nhà Vinh ngày 19/12 nhé!');
+    pushToast('Chúc mừng sinh nhật Vinh!', `Hẹn gặp mọi người tại ${PARTY_CONFIG.venue} ngày 19/12 nhé!`);
   };
 
   return (
-    <div className="invitation-site" data-scene={scene} data-stage={stage}>
-      <SilverPalaceCanvas scene={scene} />
-      <audio
-        ref={audioRef}
-        src={ASSETS.silverPalace.bgm}
-        loop
-        preload="none"
-        onPlay={() => setBgmPlaying(true)}
-        onPause={() => setBgmPlaying(false)}
-      />
-      <header className="masthead">
-        <Monogram onClick={celebrate} />
-        <div className="controls" role="group" aria-label="Tùy chọn thiệp mời">
-          <button
-            type="button"
-            onClick={() => setSceneIndex((i) => (i + 1) % SCENES.length)}
-            aria-label="Đổi nền"
-            title="Đổi nền"
-          >
-            <Image />
-            <span>Đổi nền</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => void setMusic(!bgmPlaying)}
-            aria-pressed={bgmPlaying}
-            aria-label="Nhạc nền"
-            title={bgmPlaying ? 'Tạm dừng nhạc' : 'Bật nhạc nền'}
-          >
-            {bgmPlaying ? <AudioLines /> : <Music2 />}
-            <span>{bgmPlaying ? 'Tắt nhạc' : 'Nhạc nền'}</span>
-          </button>
-          <button type="button" aria-haspopup="dialog" onClick={() => setInviteModalOpen(true)}>
-            <Link2 />
-            <span>Tạo link mời</span>
-          </button>
-        </div>
-      </header>
+    <div className={isInvite ? 'invitation-site recipient' : 'invitation-site'} data-stage={stage}>
+      {!isInvite && (
+        <header className="masthead">
+          <Monogram onClick={celebrate} />
+          {canCreateInvites && (
+            <button type="button" className="create-invites" aria-haspopup="dialog" onClick={() => setInviteModalOpen(true)}>
+              <Link2 size={17} strokeWidth={1.6} />
+              Tạo link mời
+            </button>
+          )}
+        </header>
+      )}
       <main>
         <InvitationExperience
           stage={stage}
           guestName={guestName}
-          activeGroup={activeGroup}
-          onChangeGroup={setActiveGroup}
+          group={group}
           onOpenEnvelope={openEnvelope}
           onRefoldEnvelope={() => setStage('sealed')}
         />
       </main>
-      <InviteLinkModal open={inviteModalOpen} onClose={() => setInviteModalOpen(false)} />
+      {canCreateInvites && inviteModalOpen && (
+        <Suspense fallback={null}>
+          <InviteLinkModal onClose={() => setInviteModalOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -1,14 +1,29 @@
+import heroPoster from '../../public/assets/silver-palace/kv-fab.jpg';
+import charBg from '../../public/assets/silver-palace/char_bg.jpg';
+import charSelectFrame from '../../public/assets/silver-palace/char_select_bg.png';
+import bannerDec from '../../public/assets/silver-palace/banner_dec.jpg';
+import poster from '../../public/assets/genshin/poster.jpg';
+import newsBg from '../../public/assets/genshin/news_bg.jpg';
+import scenic from '../../public/assets/genshin/teyvat_scenic.jpg';
+import starBg from '../../public/assets/hsr/star_bg.jpg';
+import pcCover from '../../public/assets/hsr/pc_cover.png';
+import planet from '../../public/assets/hsr/planet.png';
+import pageBg from '../../public/assets/tarkov/page_bg.jpg';
+import raidShot from '../../public/assets/tarkov/raid_shot.jpg';
+import parallax from '../../public/assets/tarkov/bg_parallax.png';
+
 export type GuestGroupId = 'family' | 'friends' | 'squad';
 
-export interface GuestGroupConfig {
+interface InvitationCopy {
+  hostName: string;
+  greeting: string;
+  message: (guest: string | null) => string;
+}
+
+export interface GuestGroupConfig extends InvitationCopy {
   id: GuestGroupId;
   label: string;
-  shortLabel: string;
-  badge: string;
-  greeting: string;
-  message: string;
-  highlight: string;
-  accentClass: string;
+  guests: readonly string[];
 }
 
 export interface ScheduleDay {
@@ -45,32 +60,14 @@ export interface TimelineStage {
   accent: 'silver' | 'gold' | 'astral' | 'amber';
 }
 
-export interface SampleWish {
-  id: string;
-  name: string;
-  group: GuestGroupId;
-  attendance: 'going' | 'dropby' | 'remote';
-  activities: string[];
-  message: string;
-  likes: number;
-  createdAt: string;
-  isHostNote?: boolean;
-}
-
 export const PARTY_CONFIG = {
   hostName: 'Vinh',
   // Múi giờ Việt Nam (+07:00). Bạn có thể chỉnh giờ bắt đầu tiệc (mặc định 18:00 ngày 19/12/2026) tại đây.
   partyDateISO: '2026-12-19T18:00:00+07:00',
   partyEndISO: '2026-12-19T23:00:00+07:00',
   partyDateDisplay: 'Thứ Bảy, 19/12/2026',
-  partyTimeDisplay: '18:00 — Khuya (Tụ họp cả buổi chiều tối)',
-  venueTitle: 'Tại nhà Vinh',
-  // Không tự bịa địa chỉ cụ thể: Vinh điền địa chỉ nhà mình hoặc link Google Maps vào dòng dưới trước khi gửi thiệp nhé.
-  venueAddressNote:
-    'Tổ chức ấm cúng tại nhà Vinh (nhắn Zalo/Messenger hoặc cập nhật địa chỉ chi tiết trong src/config/partyConfig.ts trước khi deploy).',
-  dressCode: 'Thoải mái, ấm cúng — chỉ cần có mặt chung vui là trọn vẹn nhất!',
-  reasonSummary:
-    'Sinh nhật chính thức của Vinh rơi vào ngày 21–22/12, nhưng ngày 20/12 Vinh phải quay lại thành phố để kịp ngày 21/12 đi học. Vì vậy, cả nhà và anh em mình làm tiệc sớm trọn vẹn vào đúng Thứ Bảy, 19/12/2026 tại nhà!',
+  partyTimeDisplay: '18:00',
+  venue: 'nhà Lộc An',
 } as const;
 
 /**
@@ -80,38 +77,27 @@ export const PARTY_CONFIG = {
  * - Honkai: Star Rail: https://hsr.hoyoverse.com/en-us/home
  * - Escape from Tarkov: https://www.escapefromtarkov.com/ & Steam Store App 3932890
  */
-const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
-
 export const ASSETS = {
   silverPalace: {
-    bgDamaskEnhanced: asset('assets/silver-palace/bg-damask-enhanced.webp'),
-    bgCollageEnhanced: asset('assets/silver-palace/bg-collage-enhanced.webp'),
-    heroVideo: asset('assets/silver-palace/home_kv.mp4'),
-    heroPoster: asset('assets/silver-palace/kv-fab.jpg'),
-    charBg: asset('assets/silver-palace/char_bg.jpg'),
-    homeMask: asset('assets/silver-palace/home_mask.png'),
-    textClipBg: asset('assets/silver-palace/text_clip_bg.jpg'),
-    charSelectFrame: asset('assets/silver-palace/char_select_bg.png'),
-    tagBg: asset('assets/silver-palace/tag_bg.png'),
-    btnBlue: asset('assets/silver-palace/btn_blue.png'),
-    bgm: asset('assets/silver-palace/bgm.mp3'),
-    bannerDec: asset('assets/silver-palace/banner_dec.jpg'),
+    heroPoster,
+    charBg,
+    charSelectFrame,
+    bannerDec,
   },
   genshin: {
-    poster: asset('assets/genshin/poster.jpg'),
-    newsBg: asset('assets/genshin/news_bg.jpg'),
-    scenic: asset('assets/genshin/teyvat_scenic.jpg'),
+    poster,
+    newsBg,
+    scenic,
   },
   hsr: {
-    starBg: asset('assets/hsr/star_bg.jpg'),
-    pcCover: asset('assets/hsr/pc_cover.png'),
-    planet: asset('assets/hsr/planet.png'),
-    star: asset('assets/hsr/star.png'),
+    starBg,
+    pcCover,
+    planet,
   },
   tarkov: {
-    pageBg: asset('assets/tarkov/page_bg.jpg'),
-    raidShot: asset('assets/tarkov/raid_shot.jpg'),
-    parallax: asset('assets/tarkov/bg_parallax.png'),
+    pageBg,
+    raidShot,
+    parallax,
   },
 } as const;
 
@@ -146,39 +132,45 @@ export const SCHEDULE_DAYS: ScheduleDay[] = [
   },
 ];
 
+export const GENERAL_INVITATION: InvitationCopy = {
+  hostName: PARTY_CONFIG.hostName,
+  greeting: 'Gửi cả nhà và bạn bè của Vinh,',
+  message: () =>
+    'Tối thứ Bảy này, Vinh mời mọi người qua nhà ăn cơm và mừng sinh nhật sớm cùng Vinh nhé!',
+};
+
+// A host bookmark carries the guest list after #, which stays in the browser.
+// The optional local preset is excluded from the GitHub Pages build.
+const presets = new URLSearchParams(window.location.hash.slice(1) || import.meta.env.VITE_INVITE_PRESETS);
+
 export const GUEST_GROUPS: Record<GuestGroupId, GuestGroupConfig> = {
   family: {
     id: 'family',
-    label: 'Họ hàng & Gia đình',
-    shortLabel: 'Họ hàng',
-    badge: 'Gia Đình Ấm Cúng',
-    greeting: 'Vinh kính mời cô chú, anh chị và cả nhà!',
-    message:
-      'Đến 21–22/12 mới là sinh nhật Vinh, nhưng ngày 20 Vinh đã phải lên lại thành phố để kịp đi học ngày 21. Tối thứ Bảy này, mời cả nhà qua ăn cơm và thổi nến sớm cùng Vinh nhé!',
-    highlight: 'Ưu tiên mâm cơm ấm cúng, trò chuyện gia đình & góc giải trí nhẹ nhàng (Family Time).',
-    accentClass: 'text-palace-gold border-palace-gold/40 bg-palace-gold/10',
+    label: 'Họ hàng',
+    guests: presets.getAll('family'),
+    hostName: 'Subi',
+    greeting: 'Kính gửi cả nhà,',
+    message: (guest) => {
+      // Keep each name together when the invitation wraps on a phone.
+      const names = guest?.split(' & ').map(name => name.replace(/ /g, '\u00a0')).join(' và ');
+      return `Tối thứ Bảy này, con kính mời ${names ?? 'cả nhà'} qua nhà ăn cơm và mừng sinh nhật sớm cùng con ạ.`;
+    },
   },
   friends: {
     id: 'friends',
-    label: 'Bạn bè thân thiết',
-    shortLabel: 'Bạn bè',
-    badge: 'Party & Chill',
-    greeting: 'Ê tụi bay ơi, 19/12 qua nhà tao ăn sinh nhật sớm nè!',
-    message:
-      '20 tao phải chạy về thành phố rồi, 21 đi học lại nên làm sinh nhật sớm tối 19/12 luôn. Qua nhà tao ăn uống, chụp ảnh, nghe nhạc và chơi game tới bến nha!',
-    highlight: 'Đầy đủ đồ ăn ngon, Genshin / Honkai: Star Rail chill co-op và nhạc nền Silver Palace.',
-    accentClass: 'text-palace-astral border-palace-astral/40 bg-palace-astral/10',
+    label: 'Bạn bè',
+    guests: presets.getAll('friends'),
+    hostName: PARTY_CONFIG.hostName,
+    greeting: 'Gửi mấy đứa bạn của Vinh,',
+    message: () => 'Tối thứ Bảy qua ăn sinh nhật với Vinh nha!',
   },
   squad: {
     id: 'squad',
-    label: 'Anh em Game & IT',
-    shortLabel: 'Anh em Squad',
-    badge: 'Raid & Dev Corner',
-    greeting: 'Triệu tập đồng đội Tarkov, HoYo & anh em code về Extract Point!',
-    message:
-      'Tối 19/12 qua nhà Vinh ăn sinh nhật sớm, xem góc máy rồi roll gacha lấy hên nha. Ngày 20 Vinh phải quay lại thành phố để 21 đi học rồi.',
-    highlight: 'Tarkov Tactical Raid + Showcase góc học IT, code đồ & check-in màn hình Silver Palace.',
-    accentClass: 'text-palace-amber border-palace-amber/40 bg-palace-amber/10',
+    label: 'Anh em họ',
+    guests: presets.getAll('squad'),
+    hostName: 'Subi',
+    greeting: 'Gửi anh em nhà mình,',
+    message: () => 'Tối thứ Bảy qua ăn sinh nhật với Subi nha!',
   },
 };
 
@@ -198,12 +190,12 @@ export const REALM_WORLDS: RealmWorld[] = [
     roleTag: 'MAIN THEME • SILVER PALACE',
     description:
       'Toàn bộ không gian thiệp mời được lấy cảm hứng và trích xuất tài nguyên trực tiếp từ Silver Palace — tông đêm xanh thẫm điểm sắc bạc ánh trăng và đồng cổ điển, tạo cảm giác vừa trang trọng khi mời họ hàng vừa đậm chất game.',
-    partyActivity: 'Màn hình chào khách, nhạc nền chủ đề & không gian check-in ánh bạc.',
+    partyActivity: 'Hình ba ô cửa và hoa linh lan trên thiệp mời.',
     accentHex: '#c8d6e8',
     primaryImage: ASSETS.silverPalace.bannerDec,
     secondaryImage: ASSETS.silverPalace.heroPoster,
     decorImage: ASSETS.silverPalace.charSelectFrame,
-    highlights: ['Video nền home_kv.mp4', 'Nhạc nền Silver Palace', 'Khung hoa văn hoàng gia'],
+    highlights: ['Hoa linh lan', 'Khung hoa văn hoàng gia'],
     provenance: 'silverpalace.elementagames.com (captured via REA)',
   },
   {
@@ -213,12 +205,12 @@ export const REALM_WORLDS: RealmWorld[] = [
     roleTag: 'FPS TACTICAL • EXTRACT 19/12',
     description:
       'Không thể thiếu tựa game bắn súng chiến thuật cứng cựa! Trong buổi tiệc có góc giao lưu anh em thích súng đạn, chia sẻ gear, highlight raid và làm vài kèo co-op giải trí sau giờ ăn uống.',
-    partyActivity: 'Raid giao lưu cùng anh em squad, thử cảm giác extract đúng giờ tại nhà Vinh.',
+    partyActivity: `Raid giao lưu cùng anh em squad, thử cảm giác extract đúng giờ tại ${PARTY_CONFIG.venue}.`,
     accentHex: '#c69b57',
     primaryImage: ASSETS.tarkov.raidShot,
     secondaryImage: ASSETS.tarkov.pageBg,
     decorImage: ASSETS.tarkov.parallax,
-    highlights: ['HUD Radar & Crosshair', 'Bản đồ Extract: Nhà Vinh', 'Kèo Squad buổi tối'],
+    highlights: ['HUD Radar & Crosshair', `Bản đồ Extract: ${PARTY_CONFIG.venue}`, 'Kèo Squad buổi tối'],
     provenance: 'escapefromtarkov.com & Steam App 3932890 (captured via REA)',
   },
   {
@@ -271,7 +263,7 @@ export const PARTY_TIMELINE: TimelineStage[] = [
   {
     time: '16:30 – 18:00',
     title: 'Đón Khách & Check-in Ánh Bạc',
-    subtitle: 'Họ hàng, bạn bè & anh em tề tựu tại nhà Vinh',
+    subtitle: `Họ hàng, bạn bè & anh em tề tựu tại ${PARTY_CONFIG.venue}`,
     description:
       'Đón cả nhà ghé chơi sớm, uống trà, chụp ảnh kỷ niệm và dạo qua góc máy tính / màn hình chủ đề Silver Palace.',
     tag: 'Check-in',
@@ -303,27 +295,5 @@ export const PARTY_TIMELINE: TimelineStage[] = [
       'Lên gear bắn Escape from Tarkov, chém gió chuyện học Công nghệ Thông tin, code đồ và chia tay trước khi Vinh chuẩn bị đồ ngày 20 về lại thành phố.',
     tag: 'Raid & Dev',
     accent: 'amber',
-  },
-];
-
-export const ACTIVITY_OPTIONS = [
-  { id: 'dinner', label: 'Ăn tiệc ấm cúng cùng gia đình' },
-  { id: 'genshin-hsr', label: 'Chill Genshin Impact & Star Rail' },
-  { id: 'tarkov', label: 'Lên gear Escape from Tarkov' },
-  { id: 'it-code', label: 'Chém gió IT, công nghệ & code' },
-] as const;
-
-export const INITIAL_HOST_NOTE: SampleWish[] = [
-  {
-    id: 'host-welcome-note',
-    name: 'Vinh (Chủ tiệc)',
-    group: 'family',
-    attendance: 'going',
-    activities: ['dinner', 'genshin-hsr', 'tarkov', 'it-code'],
-    message:
-      'Cảm ơn cô chú, họ hàng, bạn bè và anh em đã dành thời gian ghé chung vui ngày 19/12 cùng Vinh trước khi Vinh về lại thành phố đi học vào ngày 20–21 nha!',
-    likes: 19,
-    createdAt: '2026-12-18T12:00:00+07:00',
-    isHostNote: true,
   },
 ];

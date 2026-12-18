@@ -20,12 +20,6 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  Heart,
-  Mail,
-  Music,
-  Plus,
-  Share2,
-  Sparkles,
   X,
 } from 'lucide-react';
 
@@ -160,7 +154,7 @@ export const TextStateSwap: React.FC<TextStateSwapProps> = ({
 /* ============================================================================
  * 4. CONFETTI BURST — Silver Palace Cobalt, Antique Gold & Ivory celebration
  * ========================================================================== */
-export function triggerCelebrationConfetti(mode: 'seal' | 'rsvp' | 'cheer' = 'seal') {
+export function triggerCelebrationConfetti(mode: 'seal' | 'cheer' = 'seal') {
   const colors = ['#1e336b', '#c5a24a', '#d8c06e', '#6f7f9f', '#ffffff'];
   try {
     if (mode === 'seal') {
@@ -187,17 +181,6 @@ export function triggerCelebrationConfetti(mode: 'seal' | 'rsvp' | 'cheer' = 'se
           colors,
         });
       }, 180);
-      return;
-    }
-
-    if (mode === 'rsvp') {
-      confetti({
-        particleCount: 85,
-        spread: 95,
-        startVelocity: 40,
-        origin: { y: 0.66 },
-        colors,
-      });
       return;
     }
 
@@ -322,7 +305,7 @@ export const AvatarGroupHover: React.FC<AvatarGroupHoverProps> = ({ items, onSel
                 zIndex: isHovered ? 30 : items.length - idx,
               }}
               transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-              className={`relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br ${item.color} text-[10px] font-bold tracking-wider text-white ring-2 ring-[#f4f4f6] shadow-sm focus:outline-none`}
+              className={`relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br ${item.color} text-[10px] font-bold tracking-wider text-white ring-2 ring-[#f4f4f6] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e336b]`}
               aria-label={`${item.name} — ${item.role}`}
             >
               {item.initials}
@@ -333,7 +316,7 @@ export const AvatarGroupHover: React.FC<AvatarGroupHoverProps> = ({ items, onSel
                     animate={{ opacity: 1, y: -4, scale: 1 }}
                     exit={{ opacity: 0, y: 6, scale: 0.92 }}
                     transition={{ type: 'spring', stiffness: 440, damping: 26 }}
-                    className="pointer-events-none absolute -top-13 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-xl border border-[#181b22]/15 bg-[#f7f7f9]/95 px-2.5 py-1 text-left shadow-xl backdrop-blur-md"
+                    className="pointer-events-none absolute -top-13 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-xl border border-[#181b22]/15 bg-[#f7f7f9]/95 px-2.5 py-1 text-left shadow-xl"
                   >
                     <p className="text-[11px] font-semibold text-[#181b22]">{item.name}</p>
                     <p className="text-[10px] text-[#9b7b2f]">{item.role}</p>
@@ -382,6 +365,7 @@ export const ShakeWrapper: React.FC<ShakeWrapperProps> = ({
 interface DissolveClearInputProps {
   value: string;
   onChange: (val: string) => void;
+  label?: string;
   placeholder?: string;
   multiline?: boolean;
   rows?: number;
@@ -393,6 +377,7 @@ interface DissolveClearInputProps {
 export const DissolveClearInput: React.FC<DissolveClearInputProps> = ({
   value,
   onChange,
+  label,
   placeholder,
   multiline = false,
   rows = 3,
@@ -411,7 +396,7 @@ export const DissolveClearInput: React.FC<DissolveClearInputProps> = ({
     setTimeout(() => setGhostText(null), 460);
   };
 
-  const baseClass = `w-full rounded-xl border bg-white/85 px-3.5 py-2.5 pr-9 text-sm text-[#181b22] placeholder:text-[#7e8594] transition-colors focus:outline-none ${
+  const baseClass = `w-full rounded-xl border bg-white/85 px-3.5 py-2.5 pr-9 text-sm text-[#181b22] placeholder:text-[#7e8594] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e336b] ${
     hasError
       ? 'border-rose-500 ring-1 ring-rose-400/40'
       : 'border-[#181b22]/15 focus:border-[#1e336b]/60 focus:bg-white'
@@ -426,6 +411,7 @@ export const DissolveClearInput: React.FC<DissolveClearInputProps> = ({
           value={value}
           maxLength={maxLength}
           onChange={(e) => onChange(e.target.value)}
+          aria-label={label ?? placeholder}
           placeholder={placeholder}
           className={`${baseClass} resize-none`}
         />
@@ -436,6 +422,7 @@ export const DissolveClearInput: React.FC<DissolveClearInputProps> = ({
           value={value}
           maxLength={maxLength}
           onChange={(e) => onChange(e.target.value)}
+          aria-label={label ?? placeholder}
           placeholder={placeholder}
           className={baseClass}
         />
@@ -465,7 +452,6 @@ export const DissolveClearInput: React.FC<DissolveClearInputProps> = ({
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.6 }}
-            whileHover={{ scale: 1.12 }}
             whileTap={{ scale: 0.9 }}
             onClick={handleClear}
             aria-label="Xóa nội dung"
@@ -649,7 +635,7 @@ export function MorphDropdown<T extends string>({
         aria-expanded={open}
         className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors ${
           open
-            ? 'border-[#1e336b]/55 bg-white text-[#181b22] shadow-[0_6px_20px_rgba(30,51,107,0.12)]'
+            ? 'border-[#1e336b]/55 bg-white text-[#181b22] shadow-sm'
             : 'border-[#181b22]/15 bg-white/85 text-[#181b22] hover:border-[#181b22]/35'
         }`}
       >
@@ -673,7 +659,7 @@ export function MorphDropdown<T extends string>({
             exit={{ opacity: 0, y: -8, scaleY: 0.84, filter: 'blur(4px)' }}
             transition={{ type: 'spring', stiffness: 420, damping: 28 }}
             style={{ transformOrigin: 'top center' }}
-            className="absolute left-0 right-0 z-40 overflow-hidden rounded-xl border border-[#181b22]/15 bg-[#f7f7fa]/98 p-1.5 shadow-2xl backdrop-blur-xl"
+            className="absolute left-0 right-0 z-40 overflow-hidden rounded-xl border border-[#181b22]/15 bg-[#f7f7fa] p-1.5 shadow-2xl"
           >
             {options.map((opt) => {
               const selected = opt.value === value;
@@ -751,133 +737,20 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <ToastContext.Provider value={{ pushToast }}>
       {children}
-      <div
-        aria-live="polite"
-        className="pointer-events-none fixed right-4 top-16 z-[70] flex w-[min(340px,calc(100vw-2rem))] flex-col gap-2.5"
-      >
-        <AnimatePresence>
-          {toasts.map((t) => (
-            <motion.div
-              key={t.id}
-              layout
-              initial={{ opacity: 0, x: 48, scale: 0.9, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, x: 64, scale: 0.9, filter: 'blur(4px)' }}
-              transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-              className="pointer-events-auto relative overflow-hidden rounded-2xl border border-[#181b22]/15 bg-[#f7f7f9]/95 p-3.5 shadow-[0_14px_35px_rgba(24,27,34,0.16)] backdrop-blur-xl"
-            >
-              <div className="flex items-start gap-3">
-                {t.tone === 'success' ? (
-                  <SuccessCheck size={15} />
-                ) : (
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#c5a24a]/18 text-[#9a7828]">
-                    <Sparkles className="h-3.5 w-3.5" />
-                  </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-[#181b22]">{t.title}</p>
-                  {t.description && (
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#4a505e]">
-                      {t.description}
-                    </p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => dismiss(t.id)}
-                  aria-label="Đóng thông báo"
-                  className="text-[#727989] hover:text-[#181b22]"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-              <motion.div
-                initial={{ scaleX: 1 }}
-                animate={{ scaleX: 0 }}
-                transition={{ duration: 3.5, ease: 'linear' }}
-                style={{ transformOrigin: 'left' }}
-                className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#1e336b] via-[#c5a24a] to-[#8d97ab]"
-              />
-            </motion.div>
-          ))}
-        </AnimatePresence>
+      <div className="notices" role="status" aria-live="polite">
+        {toasts.map((t) => (
+          <div key={t.id} className="notice">
+            <div>
+              <strong>{t.title}</strong>
+              {t.description && <p>{t.description}</p>}
+            </div>
+            <button type="button" onClick={() => dismiss(t.id)} aria-label="Đóng thông báo">
+              <X size={17} />
+            </button>
+          </div>
+        ))}
       </div>
     </ToastContext.Provider>
-  );
-};
-
-/* ============================================================================
- * 18. LIKE BUTTON — Tactile heart bounce, shockwave ring, burst sparks & pop counter
- * ========================================================================== */
-interface TactileLikeButtonProps {
-  count: number;
-  liked: boolean;
-  onToggle: () => void;
-  label?: string;
-}
-
-export const TactileLikeButton: React.FC<TactileLikeButtonProps> = ({
-  count,
-  liked,
-  onToggle,
-  label,
-}) => {
-  const [burstKey, setBurstKey] = useState(0);
-
-  const handleClick = () => {
-    if (!liked) setBurstKey((k) => k + 1);
-    onToggle();
-  };
-
-  return (
-    <motion.button
-      type="button"
-      onClick={handleClick}
-      whileTap={{ scale: 0.9 }}
-      className={`relative inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-        liked
-          ? 'border-rose-500/45 bg-rose-500/12 text-rose-700'
-          : 'border-[#181b22]/15 bg-white/75 text-[#4a505e] hover:border-rose-400/50 hover:text-[#181b22]'
-      }`}
-    >
-      {burstKey > 0 && (
-        <span key={burstKey} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
-          <motion.span
-            initial={{ scale: 0.4, opacity: 0.85 }}
-            animate={{ scale: 2.2, opacity: 0 }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
-            className="absolute -left-2.5 -top-2.5 h-5 w-5 rounded-full border border-rose-500"
-          />
-          {[0, 60, 120, 180, 240, 300].map((deg) => (
-            <motion.span
-              key={deg}
-              initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
-              animate={{
-                x: Math.cos((deg * Math.PI) / 180) * 16,
-                y: Math.sin((deg * Math.PI) / 180) * 16,
-                scale: 0,
-                opacity: 0,
-              }}
-              transition={{ duration: 0.45, ease: 'easeOut' }}
-              className="absolute h-1.5 w-1.5 rounded-full bg-rose-500"
-            />
-          ))}
-        </span>
-      )}
-
-      <IconSwap
-        activeKey={liked ? 'liked' : 'unliked'}
-        icon={
-          <Heart
-            className={`h-3.5 w-3.5 ${
-              liked ? 'fill-rose-500 text-rose-500' : 'text-[#5b6270]'
-            }`}
-          />
-        }
-      />
-      {label && <span>{label}</span>}
-      <NumberPopIn value={count} className="font-mono text-[11px]" />
-    </motion.button>
   );
 };
 
@@ -901,12 +774,12 @@ export const LearnMoreButton: React.FC<LearnMoreButtonProps> = ({
 }) => {
   const palette =
     variant === 'gold'
-      ? 'border-[#1e336b]/85 bg-gradient-to-r from-[#181b22] via-[#1e336b] to-[#181b22] text-[#f8f6f0] hover:shadow-[0_10px_28px_rgba(30,51,107,0.28)]'
+      ? 'border-[#1e336b]/85 bg-gradient-to-r from-[#181b22] via-[#1e336b] to-[#181b22] text-[#f8f6f0] hover:shadow-sm'
       : 'border-[#181b22]/25 bg-white/80 text-[#181b22] hover:border-[#1e336b]/55 hover:bg-white';
 
   const content = (
     <span className="relative z-10 inline-flex items-center gap-2.5">
-      <span className="transition-all duration-300 group-hover:tracking-[0.02em]">{children}</span>
+      <span className="transition-colors duration-200">{children}</span>
       <span
         className={`relative inline-flex h-5 w-5 items-center justify-center overflow-hidden rounded-full ${
           variant === 'gold' ? 'bg-white/15' : 'bg-[#181b22]/10'
@@ -918,7 +791,7 @@ export const LearnMoreButton: React.FC<LearnMoreButtonProps> = ({
     </span>
   );
 
-  const sharedClass = `group relative inline-flex items-center justify-center overflow-hidden rounded-full border px-5 py-2.5 text-sm font-medium backdrop-blur-md transition-all duration-300 ${palette} ${className}`;
+  const sharedClass = `group relative inline-flex items-center justify-center overflow-hidden rounded-full border px-5 py-2.5 text-sm font-medium transition-colors duration-200 ${palette} ${className}`;
 
   if (href) {
     return (
@@ -1001,146 +874,3 @@ export const CraftCheckbox: React.FC<CraftCheckboxProps> = ({ checked, onChange,
     <span className="leading-snug">{label}</span>
   </motion.button>
 );
-
-/* ============================================================================
- * 5. GOOEY PLUS REVEAL — SVG feGaussianBlur + feColorMatrix floating quick menu
- * ========================================================================== */
-interface GooeyQuickMenuProps {
-  bgmPlaying: boolean;
-  isOpened: boolean;
-  onToggleBgm: () => void;
-  onReplayEnvelope: () => void;
-  onOpenInviteModal: () => void;
-}
-
-export const GooeyQuickMenu: React.FC<GooeyQuickMenuProps> = ({
-  bgmPlaying,
-  isOpened,
-  onToggleBgm,
-  onReplayEnvelope,
-  onOpenInviteModal,
-}) => {
-  const [open, setOpen] = useState(false);
-  const { pushToast } = useToast();
-
-  const actions = [
-    {
-      id: 'confetti',
-      title: 'Bắn pháo hoa chúc mừng',
-      icon: <Sparkles className="h-4 w-4" />,
-      onClick: () => {
-        triggerCelebrationConfetti('cheer');
-        pushToast('Chúc mừng sinh nhật Vinh!', '19/12/2026 tại nhà — hẹn gặp mọi người nha!');
-      },
-    },
-    {
-      id: 'bgm',
-      title: bgmPlaying ? 'Tạm dừng nhạc Silver Palace' : 'Bật nhạc nền Silver Palace',
-      icon: <Music className="h-4 w-4" />,
-      onClick: () => {
-        onToggleBgm();
-      },
-    },
-    {
-      id: 'invite',
-      title: 'Tạo link mời riêng',
-      icon: <Share2 className="h-4 w-4" />,
-      onClick: () => {
-        setOpen(false);
-        onOpenInviteModal();
-      },
-    },
-    {
-      id: 'envelope',
-      title: isOpened ? 'Gấp lại phong bì' : 'Mở thư mời',
-      icon: <Mail className="h-4 w-4" />,
-      onClick: () => {
-        setOpen(false);
-        onReplayEnvelope();
-      },
-    },
-  ];
-
-  return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end sm:bottom-5 sm:right-5">
-      <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
-        <defs>
-          <filter id="silver-palace-goo">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
-            <feColorMatrix
-              in="blur"
-              mode="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"
-              result="goo"
-            />
-            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-          </filter>
-        </defs>
-      </svg>
-
-      <AnimatePresence>
-        {open && (
-          <div className="pointer-events-none absolute bottom-[68px] right-14 flex flex-col items-end gap-3.5">
-            {actions.map((act, idx) => (
-              <motion.span
-                key={act.id}
-                initial={{ opacity: 0, x: 14, scale: 0.9 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 14, scale: 0.9 }}
-                transition={{ delay: idx * 0.035, duration: 0.22 }}
-                className="whitespace-nowrap rounded-full border border-[#181b22]/15 bg-[#f7f7fa]/95 px-3 py-1 text-xs font-medium text-[#181b22] shadow-lg backdrop-blur-md"
-              >
-                {act.title}
-              </motion.span>
-            ))}
-          </div>
-        )}
-      </AnimatePresence>
-
-      <div
-        style={{ filter: 'url(#silver-palace-goo)' }}
-        className="flex flex-col items-center gap-3 p-2"
-      >
-        <AnimatePresence>
-          {open &&
-            actions.map((act, idx) => (
-              <motion.button
-                key={act.id}
-                type="button"
-                aria-label={act.title}
-                onClick={act.onClick}
-                initial={{ y: 42, scale: 0.35, opacity: 0 }}
-                animate={{ y: 0, scale: 1, opacity: 1 }}
-                exit={{ y: 36, scale: 0.3, opacity: 0 }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 380,
-                  damping: 22,
-                  delay: (actions.length - 1 - idx) * 0.035,
-                }}
-                whileHover={{ scale: 1.12 }}
-                whileTap={{ scale: 0.92 }}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#c5a24a]/60 bg-[#1e336b] text-[#f5ecd3] shadow-lg"
-              >
-                {act.icon}
-              </motion.button>
-            ))}
-        </AnimatePresence>
-
-        <motion.button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-label={open ? 'Đóng menu nhanh' : 'Mở menu thao tác nhanh'}
-          whileTap={{ scale: 0.9 }}
-          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#c5a24a]/65 bg-gradient-to-br from-[#181b22] to-[#1e336b] text-[#f5ecd3] shadow-[0_8px_24px_rgba(24,27,34,0.28)]"
-        >
-          <IconSwap
-            activeKey={open ? 'close' : 'plus'}
-            icon={open ? <X className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
-          />
-        </motion.button>
-      </div>
-    </div>
-  );
-};

@@ -1,24 +1,18 @@
-import { ASSETS } from '../config/partyConfig';
-import { AmbientParticles } from './AmbientParticles';
+import small from '../../public/assets/silver-palace/damask-arches-960.webp';
+import medium from '../../public/assets/silver-palace/damask-arches-1600.webp';
+import large from '../../public/assets/silver-palace/damask-arches-2400.webp';
 
-export const SCENES = ['night', 'damask', 'collage'] as const;
-type Scene = (typeof SCENES)[number];
-
-export function SilverPalaceCanvas({ scene }: { scene: Scene }) {
-  const { bgCollageEnhanced, bgDamaskEnhanced } = ASSETS.silverPalace;
+// The same crop of Vinh's artwork appears on the cover and the open letter.
+export function SilverPalaceCanvas() {
   return (
-    <div className="backdrop" aria-hidden="true">
-      {scene === 'night' ? (
-        <>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet={`${import.meta.env.BASE_URL}assets/december-night-portrait.webp`} />
-            <img src={`${import.meta.env.BASE_URL}assets/december-night.webp`} alt="" />
-          </picture>
-          <AmbientParticles />
-        </>
-      ) : (
-        <img src={scene === 'collage' ? bgCollageEnhanced : bgDamaskEnhanced} alt="" />
-      )}
-    </div>
+    <img
+      className="damask"
+      alt=""
+      width={1600}
+      height={1400}
+      sizes="(max-width: 740px) min(123vw, 70svh, 761px), (max-aspect-ratio: 4/5) 761px, min(66vw, 126svh, 1188px)"
+      srcSet={`${small} 960w, ${medium} 1600w, ${large} 2400w`}
+      src={medium}
+    />
   );
 }
